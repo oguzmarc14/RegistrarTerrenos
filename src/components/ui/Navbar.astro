@@ -5,6 +5,7 @@ interface Prop {
 }
 
 const { class: className = "", isOverlay = false } = Astro.props as Prop;
+const current = Astro.url.pathname.toLowerCase().replace(/\/$/, "") || "/";
 ---
 
 <nav
@@ -77,19 +78,19 @@ const { class: className = "", isOverlay = false } = Astro.props as Prop;
       class="flex justify-center gap-8 pb-3 pt-3 text-[10px] font-bold uppercase tracking-wide text-white sm:text-sm"
     >
       <li class="duration-300 hover:scale-110 hover:text-sky-300">
-        <a href="/">Home</a>
+        <a data-section-link href="/" aria-current={current === "/" ? "page" : undefined}>Home</a>
       </li>
 
       <li class="duration-300 hover:scale-110 hover:text-sky-300">
-        <a href="/Terrenos">Terrenos</a>
+        <a data-section-link href="/Terrenos" aria-current={current.startsWith("/terreno") ? "page" : undefined}>Terrenos</a>
       </li>
 
       <li class="duration-300 hover:scale-110 hover:text-sky-300">
-        <a href="/MapaTerrenos">Mapa De Terrenos</a>
+        <a data-section-link href="/MapaTerrenos" aria-current={current === "/mapaterrenos" ? "page" : undefined}>Mapa De Terrenos</a>
       </li>
 
       <li class="duration-300 hover:scale-110 hover:text-sky-300">
-        <a href="/#Video-Terrenos">Conóceme</a>
+        <a data-section-link href="/#Video-Terrenos">Conóceme</a>
       </li>
     </ul>
   </div>
@@ -118,5 +119,26 @@ const { class: className = "", isOverlay = false } = Astro.props as Prop;
 
     window.addEventListener("storage", refreshVisibility);
     window.addEventListener("pageshow", refreshVisibility);
+  }
+</script>
+
+<style>
+  [data-section-link] { position:relative; display:inline-block; padding-bottom:3px; }
+  [data-section-link][aria-current], [data-section-link]:hover { color:#e0ba72; }
+  [data-section-link][aria-current]::after { content:""; position:absolute; left:0; right:0; bottom:-5px; height:2px; background:#e0ba72; border-radius:2px; }
+  [data-section-link]:focus-visible { outline:2px solid #e0ba72; outline-offset:4px; }
+</style>
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-section-link]")];
+  if (location.pathname === "/") {
+    const home = links.find(link => link.getAttribute("href") === "/");
+    const about = links.find(link => link.hash === "#Video-Terrenos");
+    const sections = [document.getElementById("Noe-Aguilera"), document.getElementById("Video-Terrenos")];
+    const sync = () => {
+      const active = sections.some(section => { if (!section) return false; const rect = section.getBoundingClientRect(); return rect.top <= innerHeight * .55 && rect.bottom > innerHeight * .25; });
+      home?.removeAttribute("aria-current"); about?.removeAttribute("aria-current");
+      (active ? about : home)?.setAttribute("aria-current", active ? "location" : "page");
+    };
+    window.addEventListener("scroll", sync, {passive:true}); sync();
   }
 </script>
