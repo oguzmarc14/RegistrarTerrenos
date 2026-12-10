@@ -10,8 +10,8 @@ const benefits = [
     <header class="advisor-heading">
       <span class="advisor-eyebrow">CONOCE A TU ASESOR</span>
       <h2 id="advisor-title">Noé Aguilera<span>.</span></h2>
-      <p class="advisor-role">Asesor inmobiliario en Encarnación de Díaz, Jalisco</p>
-      <p class="advisor-copy">Experiencia local y atención personalizada para encontrar terrenos urbanos, rurales y comerciales con información clara.</p>
+      <p class="advisor-role">Tu asesor inmobiliario en Encarnación de Díaz</p>
+      <p class="advisor-copy">Soluciones inmobiliarias para comprar, vender e invertir en terrenos urbanos, rurales y comerciales en Encarnación de Díaz, Jalisco, y sus alrededores.</p>
     </header>
     <ul class="advisor-benefits" role="list">
       {benefits.map((benefit) => (
@@ -31,35 +31,41 @@ const benefits = [
       ))}
     </ul>
     <div class="advisor-actions">
-      <a class="advisor-primary" href="https://wa.me/524751080850?text=Hola%20Noe%20Aguilera%20estaba%20viendo%20tu%20pagina%20y%20primeramente%20quisiera%20comunicarme%20contigo" target="_blank" rel="noopener noreferrer">Contactar por WhatsApp <span aria-hidden="true">↗</span></a>
-      <a class="advisor-secondary" href="/Terrenos">Ver propiedades <span aria-hidden="true">→</span></a>
+      <a class="advisor-primary" href="/Terrenos"><span>Ver terrenos disponibles</span><span class="advisor-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+      <a class="advisor-secondary" href="https://wa.me/524751080850?text=Hola%20Noe%20Aguilera%20estaba%20viendo%20tu%20pagina%20y%20primeramente%20quisiera%20comunicarme%20contigo" target="_blank" rel="noopener noreferrer"><span>Contactar por WhatsApp</span><span class="advisor-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.6a8 8 0 0 1-8 8 8 8 0 0 1-3.8-1L4 20l1.3-4.2A8 8 0 1 1 20 11.6Z"/><path d="M9 8.2c-1.2.8-.5 3 1 4.6s3.8 2.4 4.7 1.2l.8-1-2.5-1.4-.8 1c-1.2-.5-2-1.4-2.5-2.5l.9-.7L9.2 7.3Z"/></svg></span></a>
     </div>
   </div>
 </section>
 <style>
-  .advisor { background:linear-gradient(180deg,#061725,#08243a); color:#fff; border-top:1px solid rgba(224,186,114,.22); padding:clamp(56px,7vw,100px) 24px; }
-  .advisor-inner { max-width:1140px; margin:0 auto; }
-  .advisor-heading { text-align:center; max-width:780px; margin:0 auto; }
-  .advisor-eyebrow { display:inline-flex; align-items:center; gap:12px; color:#e0ba72; letter-spacing:.17em; font-size:.75rem; font-weight:600; }
-  .advisor-eyebrow::before,.advisor-eyebrow::after { content:""; width:24px; height:1px; background:currentColor; }
-  .advisor-heading h2 { font-size:clamp(2.6rem,5vw,4rem); line-height:1.08; margin:16px 0 10px; font-weight:600; }
+  .advisor { background:linear-gradient(180deg,#061725,#08243a); color:#fff; border-top:1px solid rgba(224,186,114,.22); padding:clamp(60px,5.5vw,100px) clamp(22px,5vw,80px); }
+  .advisor-inner { max-width:1440px; margin:0 auto; }
+  .advisor-heading { text-align:center; max-width:1180px; margin:0 auto; }
+  .advisor-eyebrow { display:inline-flex; align-items:center; gap:16px; color:#e0ba72; letter-spacing:.19em; font-size:clamp(.75rem,1.1vw,.95rem); font-weight:600; }
+  .advisor-eyebrow::before,.advisor-eyebrow::after { content:""; width:clamp(20px,3vw,48px); height:1px; background:currentColor; }
+  .advisor-heading h2 { font-size:clamp(3.2rem,7.2vw,6.5rem); line-height:1.03; margin:20px 0 14px; font-weight:600; letter-spacing:-.025em; }
   .advisor-heading h2 span { color:#e0ba72; }
-  .advisor-role { font-size:clamp(1rem,2vw,1.3rem); color:#f4ead7; margin:0; }
-  .advisor-copy { color:#c0cdd8; max-width:58ch; line-height:1.65; margin:12px auto 0; font-size:1rem; }
-  .advisor-benefits { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:44px 0 34px; padding:0; border-block:1px solid rgba(224,186,114,.24); }
-  .advisor-benefit { display:flex; flex-direction:column; align-items:flex-start; padding:28px 30px; gap:10px; }
-  .advisor-benefit+.advisor-benefit { border-left:1px solid rgba(224,186,114,.24); }
-  .advisor-icon { color:#e0ba72; display:grid; place-items:center; width:48px; height:48px; border:1px solid rgba(224,186,114,.3); border-radius:12px; margin-bottom:6px; }
-  .advisor-icon svg { width:26px; height:26px; }
-  .advisor-benefit h3 { font-size:1.2rem; font-weight:600; margin:0; line-height:1.3; }
-  .advisor-benefit p { font-size:.95rem; margin:0; color:#c0cdd8; line-height:1.6; }
-  .advisor-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; }
-  .advisor-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:52px; gap:20px; padding:12px 24px; border:1px solid #dfbb78; border-radius:999px; text-decoration:none; font-size:.95rem; font-weight:600; transition:background .2s; }
-  .advisor-primary { background:#dfbb78; color:#091e2d; }
-  .advisor-primary:hover { background:#f0d5a0; }
-  .advisor-secondary { color:#f4ead7; background:transparent; }
-  .advisor-secondary:hover { background:rgba(224,186,114,.12); }
-  .advisor-actions a:focus-visible { outline:2px solid #e0ba72; outline-offset:4px; }
-  @media(max-width:700px) { .advisor-benefits { grid-template-columns:1fr; margin:30px 0; } .advisor-benefit { display:grid; grid-template-columns:48px 1fr; gap:6px 16px; padding:22px 0; } .advisor-icon { grid-row:span 2; margin:0; } .advisor-benefit+.advisor-benefit { border-left:0; border-top:1px solid rgba(224,186,114,.24); } .advisor-actions a { flex:1 1 220px; } }
-  @media(prefers-reduced-motion:reduce) { .advisor-actions a { transition:none; } }
+  .advisor-role { font-size:clamp(1.35rem,2.4vw,2.125rem); line-height:1.3; color:#e9cf9c; margin:0; font-weight:600; }
+  .advisor-copy { color:#c0cdd8; max-width:950px; line-height:1.7; margin:20px auto 0; font-size:clamp(1.05rem,1.4vw,1.25rem); text-wrap:pretty; }
+  .advisor-benefits { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:clamp(36px,4vw,64px) 0 0; padding:0; border-block:1px solid rgba(224,186,114,.28); }
+  .advisor-benefit { display:flex; flex-direction:column; align-items:flex-start; padding:clamp(26px,3vw,48px); gap:14px; }
+  .advisor-benefit+.advisor-benefit { border-left:1px solid rgba(224,186,114,.28); }
+  .advisor-icon { color:#e0ba72; display:grid; place-items:center; width:66px; height:66px; border:1px solid rgba(224,186,114,.35); border-radius:16px; margin-bottom:8px; background:linear-gradient(145deg,rgba(224,186,114,.09),transparent); }
+  .advisor-icon svg { width:40px; height:40px; }
+  .advisor-benefit h3 { font-size:clamp(1.35rem,2vw,1.75rem); font-weight:600; margin:0; line-height:1.25; }
+  .advisor-benefit p { font-size:clamp(1rem,1.3vw,1.125rem); margin:0; color:#c0cdd8; line-height:1.6; }
+  .advisor-actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:18px; margin-top:42px; }
+  .advisor-actions a { display:inline-flex; align-items:center; justify-content:space-between; min-height:62px; min-width:275px; box-sizing:border-box; gap:20px; padding:9px 12px 9px 28px; border:1px solid rgba(223,187,120,.6); border-radius:999px; text-decoration:none; font-size:1.0625rem; font-weight:700; font-family:"Manrope",Arial,sans-serif; transition:background .2s,box-shadow .2s,transform .2s,border-color .2s; }
+  .advisor-action-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; flex-shrink:0; transition:transform .2s; }
+  .advisor-action-icon svg { width:22px; height:22px; }
+  .advisor-primary { background:linear-gradient(115deg,#f0d09a,#d9b46b); color:#091e2d; box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 9px 30px rgba(207,169,102,.13); }
+  .advisor-primary .advisor-action-icon { background:#102635; color:#f4d399; }
+  .advisor-primary:hover { background:linear-gradient(115deg,#ffe4b5,#e5c17e); box-shadow:0 12px 32px rgba(207,169,102,.25); transform:translateY(-2px); }
+  .advisor-secondary { color:#f5f2ea; background:linear-gradient(120deg,rgba(255,255,255,.045),rgba(255,255,255,.015)); }
+  .advisor-secondary .advisor-action-icon { color:#e0ba72; border:1px solid rgba(224,186,114,.45); }
+  .advisor-secondary:hover { background:rgba(224,186,114,.08); border-color:#dfbb78; transform:translateY(-2px); }
+  .advisor-actions a:hover .advisor-action-icon { transform:translateX(2px); }
+  .advisor-actions a:focus-visible { outline:2px solid #e0ba72; outline-offset:5px; }
+  @media(max-width:900px) { .advisor-benefit { padding:26px 20px; } .advisor-icon { width:56px; height:56px; } .advisor-icon svg { width:32px; height:32px; } }
+  @media(max-width:700px) { .advisor-benefits { grid-template-columns:1fr; margin-top:32px; } .advisor-benefit { display:grid; grid-template-columns:56px minmax(0,1fr); gap:8px 16px; padding:24px 0; } .advisor-icon { grid-row:span 2; margin:0; } .advisor-benefit+.advisor-benefit { border-left:0; border-top:1px solid rgba(224,186,114,.28); } .advisor-actions { margin-top:30px; } .advisor-actions a { width:min(100%,340px); min-width:0; padding-left:20px; font-size:1rem; } }
+  @media(prefers-reduced-motion:reduce) { .advisor-actions a,.advisor-action-icon { transition:none; } .advisor-actions a:hover,.advisor-actions a:hover .advisor-action-icon { transform:none; } }
 </style>
