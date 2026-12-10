@@ -14,8 +14,10 @@ const { h2Title, emphasis = "Más cerca", srcImage, description, class: classNam
   <div class="hero-shade" aria-hidden="true"></div>
   <Navbar isOverlay={true} />
   <div class="hero-content">
+    <div class="hero-heading">
     <img src="/logo.png" alt="Noé Aguilera · Construcción y bienes raíces" class="hero-brand" width="497" height="200" decoding="async" />
     <h1 id="hero-title"><span class="hero-outline">{h2Title}</span><span class="hero-solid">{emphasis}</span></h1>
+    </div>
     <p class="hero-location">{description}</p>
     <p class="hero-intro">Encuentra terrenos urbanos, rurales y comerciales con asesoría inmobiliaria local y acompañamiento personalizado.</p>
     <div class="hero-actions">
@@ -88,4 +90,10 @@ const { h2Title, emphasis = "Más cerca", srcImage, description, class: classNam
     .hero-intro { max-width:100%; }
     .hero-actions { width:100%; }
   }
+
+  /* Center the original logo over the left-aligned headline, not the whole viewport. */
+  .hero-heading { display:flex; flex-direction:column; align-items:center; width:max-content; max-width:100%; }
+  .hero-heading h1 { align-items:flex-start; max-width:100%; }
+  .hero-heading .hero-brand { align-self:center; }
+  @media(min-width:901px) { .hero-heading { max-width:53%; } }
 </style>
