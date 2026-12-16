@@ -79,19 +79,19 @@ const { h2Title, emphasis = "Más cerca", srcImage, description, class: classNam
   .hero-button:focus-visible { outline-color:#e0ba72; }
   @media(max-width:900px) {
     .property-hero { min-height:100svh; display:flex; flex-direction:column; }
-    .hero-image { position:relative; inset:auto; width:100%; height:auto; aspect-ratio:1.25; object-position:center 35%; order:1; z-index:-3; margin-top:120px; mask-image:linear-gradient(#000 80%,transparent); }
+    .hero-image { position:relative; inset:auto; width:100%; height:auto; aspect-ratio:auto; object-position:center; order:1; z-index:-3; margin-top:120px; mask-image:linear-gradient(#000 80%,transparent); }
     .hero-shade { background:none; }
-    .hero-content { order:2; padding:16px 22px 48px; margin:0; }
+    .hero-content { order:2; align-items:center; text-align:center; padding:16px 22px 48px; margin:0; }
     .hero-brand { width:160px; margin-bottom:18px; }
-    h1 { max-width:100%; }
+    .hero-content .hero-heading h1 { align-items:center; }
     .hero-outline { font-size:clamp(30px,8vw,59px); }
     .hero-solid { font-size:clamp(58px,16vw,100px); }
     .hero-location { margin-top:16px; max-width:100%; }
     .hero-intro { max-width:100%; }
-    .hero-actions { width:100%; }
+    .hero-actions { width:100%; justify-content:center; }
   }
 
-  /* Center the original logo over the left-aligned headline, not the whole viewport. */
+  /* Keep the logo centered above the headline. */
   .hero-heading { display:flex; flex-direction:column; align-items:center; width:max-content; max-width:100%; }
   .hero-heading h1 { align-items:flex-start; max-width:100%; }
   .hero-heading .hero-brand { align-self:center; }
