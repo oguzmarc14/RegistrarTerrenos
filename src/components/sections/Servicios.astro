@@ -1,120 +1,121 @@
 ---
 const phone = "524751080850";
+const services = [
+  {
+    title: "Escriturar",
+    icon: "M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h8M14 2v6h6l-6-6ZM8 8h2M8 12h6M8 16h2m4 2 6-6 2 2-6 6-3 1Z",
+    points: ["Revisión de documentos", "Orientación sobre los pasos para escriturar", "Resolución de dudas sobre el trámite"],
+    action: "Solicitar asesoría",
+    message: "Hola, Noé. Quiero información para escriturar mi terreno.",
+  },
+  {
+    title: "Publicar",
+    icon: "M4 22V3m-2 2h20M9 5v4m10-4v4M7 9h15v10H7zM11 13h7m-7 3h4",
+    points: ["Fotos y descripción del terreno", "Publicación en el catálogo de propiedades", "Contacto directo con compradores interesados"],
+    action: "Publicar mi terreno",
+    message: "Hola, Noé. Quiero publicar mi terreno en tu página.",
+  },
+];
 ---
-
-<section
-  id="servicios"
-  class="relative overflow-hidden pt-20 pb-12 bg-gradient-to-b from-[#010D15] via-[#021c2e] to-[#06233A]"
->
-  <div class="absolute inset-0 pointer-events-none">
-    <div
-      class="absolute left-1/2 top-[55%] h-[850px] w-[850px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1C4766]/20 blur-[180px]"
-    ></div>
-  </div>
-
-  <div class="relative z-10 mx-auto max-w-7xl px-4">
-    <div class="mb-14 text-center">
-      <span class="inline-flex rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm font-semibold tracking-wide text-white/75 backdrop-blur-md">
-        Servicios inmobiliarios
-      </span>
-
-      <h2 class="mt-6 text-3xl md:text-5xl font-semibold text-white">
-        ¿Qué necesitas hacer con tu propiedad?
-      </h2>
-
-      <p class="mx-auto mt-5 max-w-2xl text-lg text-white/65">
-        Elige una opción y recibe asesoría directa por WhatsApp.
-      </p>
-    </div>
-
-    <div class="grid gap-6 lg:grid-cols-2">
-      <a
-        href={`https://wa.me/${phone}?text=${encodeURIComponent("Hola, Noe Aguilera quiero informes para escriturar mi terreno")}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.06] p-8 md:p-10 shadow-2xl backdrop-blur-xl transition duration-500 hover:-translate-y-2 hover:bg-white/[0.09]"
-      >
-        <div class="absolute inset-x-0 top-0 h-1 bg-white/30"></div>
-
-        <span class="text-sm font-semibold uppercase tracking-[0.25em] text-white/45">
-          Servicio legal
-        </span>
-
-        <h3 class="mt-5 text-3xl md:text-4xl font-semibold text-white">
-          Escriturar terreno
+<section id="servicios" aria-labelledby="services-heading">
+  <header>
+    <span class="eyebrow">Servicios inmobiliarios</span>
+    <h2 id="services-heading">¿Qué necesitas hacer<br /> con tu propiedad<span>?</span></h2>
+    <p>Consulta a Noé Aguilera por WhatsApp para escriturar o vender tu terreno en Encarnación de Díaz, Jalisco.</p>
+  </header>
+  <div class="services">
+    {services.map(({ title, icon, points, action, message }) => (
+      <article>
+        <h3>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d={icon} /></svg>
+          </span>
+          <span>{title} <em>mi terreno</em></span>
         </h3>
-
-        <div class="mt-8 space-y-4 border-y border-white/10 py-6">
-          <div class="flex items-center gap-4">
-            <span class="h-2 w-2 rounded-full bg-white/70"></span>
-            <p class="text-white/70">Revisión de documentos</p>
-          </div>
-
-          <div class="flex items-center gap-4">
-            <span class="h-2 w-2 rounded-full bg-white/70"></span>
-            <p class="text-white/70">Orientación paso a paso</p>
-          </div>
-
-          <div class="flex items-center gap-4">
-            <span class="h-2 w-2 rounded-full bg-white/70"></span>
-            <p class="text-white/70">Proceso más claro y seguro</p>
-          </div>
-        </div>
-
-        <div class="mt-8 flex items-center justify-between gap-4">
-          <span class="font-semibold text-white">
-            Solicitar asesoría
-          </span>
-
-          <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl text-[#021c2e] transition group-hover:translate-x-1">
-            →
-          </span>
-        </div>
-      </a>
-
-      <a
-        href={`https://wa.me/${phone}?text=${encodeURIComponent("Hola, Noe Aguilera quiero publicar mi terreno en tu página")}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.06] p-8 md:p-10 shadow-2xl backdrop-blur-xl transition duration-500 hover:-translate-y-2 hover:bg-white/[0.09]"
-      >
-        <div class="absolute inset-x-0 top-0 h-1 bg-white/30"></div>
-
-        <span class="text-sm font-semibold uppercase tracking-[0.25em] text-white/45">
-          Venta de propiedad
-        </span>
-
-        <h3 class="mt-5 text-3xl md:text-4xl font-semibold text-white">
-          Publicar terreno
-        </h3>
-
-        <div class="mt-8 space-y-4 border-y border-white/10 py-6">
-          <div class="flex items-center gap-4">
-            <span class="h-2 w-2 rounded-full bg-white/70"></span>
-            <p class="text-white/70">Fotos e información clara</p>
-          </div>
-
-          <div class="flex items-center gap-4">
-            <span class="h-2 w-2 rounded-full bg-white/70"></span>
-            <p class="text-white/70">Mayor visibilidad para compradores</p>
-          </div>
-
-          <div class="flex items-center gap-4">
-            <span class="h-2 w-2 rounded-full bg-white/70"></span>
-            <p class="text-white/70">Contacto directo con interesados</p>
-          </div>
-        </div>
-
-        <div class="mt-8 flex items-center justify-between gap-4">
-          <span class="font-semibold text-white">
-            Publicar propiedad
-          </span>
-
-          <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl text-[#021c2e] transition group-hover:translate-x-1">
-            →
-          </span>
-        </div>
-      </a>
-    </div>
+        <ul>
+          {points.map(point => (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+              {point}
+            </li>
+          ))}
+        </ul>
+        <a href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">
+          {action}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      </article>
+    ))}
   </div>
 </section>
+<style>
+  section {
+    --gold: #e0ba72;
+    --line: rgba(224,186,114,.23);
+    padding: clamp(3.5rem,5vw,6rem) clamp(1.25rem,5vw,5rem);
+    background: linear-gradient(#010d15, #08243a 31%, #061725 78%, #06233a);
+    color: white;
+  }
+  header { text-align: center; margin-bottom: clamp(2.5rem,4vw,4.75rem); }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 1rem;
+    font-size: clamp(.75rem,1.1vw,.95rem); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .19em; color: var(--gold);
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: ""; height: 1px; width: clamp(1.25rem,3vw,3rem); background: currentColor;
+  }
+  h2 {
+    font-size: clamp(2.1rem,5.3vw,4.5rem); line-height: 1.1;
+    margin: 20px 0 16px; font-weight: 600; letter-spacing: -.025em;
+  }
+  h2 span, em, svg { color: var(--gold); font-style: normal; }
+  p {
+    color: #c0cdd8; font-size: clamp(1.05rem,1.4vw,1.25rem); line-height: 1.65;
+    max-width: 760px; margin: auto; text-wrap: balance;
+  }
+  .services {
+    max-width: 1248px; margin: auto; display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(3rem,7vw,8rem);
+  }
+  article { display: flex; flex-direction: column; align-items: flex-start; }
+  h3 {
+    display: flex; gap: clamp(.75rem,1.3vw,1.25rem); align-items: center;
+    font-size: clamp(1.55rem,2.6vw,2.65rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 600;
+  }
+  .icon {
+    display: grid; place-items: center; flex: none;
+    width: clamp(46px,4vw,60px); aspect-ratio: 1; border-radius: 14px;
+    border: 1px solid rgba(224,186,114,.35);
+    background: linear-gradient(145deg,rgba(224,186,114,.09),transparent);
+  }
+  svg { width: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .icon svg { width: 1.85rem; stroke-width: 1.4; }
+  ul { width: 100%; margin: 1.75rem 0 2rem; border-top: 1px solid var(--line); }
+  li {
+    display: flex; align-items: center; gap: 1rem;
+    border-bottom: 1px solid var(--line); padding: 1rem 0;
+    color: #dbe4ec; font-size: clamp(1.05rem,1.3vw,1.25rem); line-height: 1.45;
+  }
+  a {
+    display: inline-flex; align-items: center; justify-content: space-between;
+    gap: 2rem; margin-top: auto; align-self: center; padding: 0 1.5rem; min-height: 56px; min-width: 255px;
+    color: #061725; background: var(--gold); border-radius: 999px;
+    font: 700 1rem "Manrope",Arial,sans-serif;
+  }
+  a svg { color: inherit; }
+  a:hover { background: #f1d19a; }
+  a:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+  @media (prefers-reduced-motion: no-preference) {
+    a, a svg { transition: transform .2s, background-color .2s; }
+    a:hover { transform: translateY(-2px); }
+    a:hover svg { transform: translateX(4px); }
+  }
+  @media(max-width: 800px) {
+    .services { grid-template-columns: 1fr; max-width: 560px; }
+    h3 { font-size: clamp(1.45rem,6.6vw,2rem); }
+    a { width: 100%; min-width: 0; }
+    .eyebrow { gap: .55rem; letter-spacing: .13em; }
+    ul { margin: 1.25rem 0 1.5rem; }
+  }
+</style>

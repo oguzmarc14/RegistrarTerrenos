@@ -1,92 +1,100 @@
-<section
-  id="explorar-terrenos"
-  class="relative overflow-hidden py- bg-gradient-to-b from-[#010D15] via-[#06233A] to-[#010D15]"
->
-  <div class="absolute inset-0 pointer-events-none">
-    <div
-      class="absolute left-1/2 top-[55%] h-[950px] w-[950px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1C4766]/20 blur-[190px]"
-    ></div>
-  </div>
-
-  <div class="relative z-10 mx-auto max-w-7xl px-4">
-    <!-- Encabezado -->
-    <div class="mb-14 text-center">
-      <span
-        class="inline-flex rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm font-semibold tracking-wide text-white/75 backdrop-blur-md"
-      >
-        Explora propiedades
-      </span>
-
-      <h2 class="mt-6 text-3xl md:text-5xl font-semibold text-white">
-        Encuentra tu próximo terreno
-      </h2>
-
-      <p class="mx-auto mt-5 max-w-2xl text-lg text-white/65">
-        Explora propiedades disponibles o visualízalas directamente en el mapa.
-      </p>
-    </div>
-
-    <!-- Cards -->
-    <div class="grid gap-6 lg:grid-cols-2">
-      <!-- TERRENOS -->
-      <a
-        href="/Terrenos"
-        class="group overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08]"
-      >
-        <img
-          src="/terrenos.webp"
-          alt="Terrenos disponibles"
-          class="aspect-[16/10] w-full rounded-[1.5rem] object-cover"
-        />
-
-        <div class="mt-6 flex items-center justify-between gap-4">
-          <div>
-            <h3 class="text-2xl font-semibold text-white">
-              Ver todos los terrenos
-            </h3>
-
-            <p class="mt-2 text-sm text-white/60">
-              Fotos, precio, medidas, ubicación y detalles de cada propiedad.
-            </p>
+---
+const links = [
+  {
+    href: "/Terrenos",
+    image: "/terrenos.webp",
+    width: 1091, height: 749,
+    title: "Ver catálogo de terrenos",
+    detail: "Compara fotos, precios y medidas de cada propiedad.",
+  },
+  {
+    href: "/MapaTerrenos",
+    image: "/mapa.webp",
+    width: 1043, height: 597,
+    title: "Explorar el mapa",
+    detail: "Ubica los terrenos disponibles en la zona que te interesa.",
+  },
+];
+---
+<section id="explorar-terrenos" aria-labelledby="explore-title">
+  <div class="explore">
+    <header>
+      <h2 id="explore-title">Terrenos en venta <span>en Encarnación de Díaz, Jalisco</span></h2>
+      <p>Explora terrenos urbanos, rurales y comerciales con la asesoría de Noé Aguilera.</p>
+    </header>
+    <div class="choices">
+      {links.map(({ href, image, width, height, title, detail }) => (
+        <a href={href}>
+          <div class="preview">
+            <img src={image} width={width} height={height} alt="" loading="lazy" decoding="async" />
           </div>
-
-          <span
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-2xl text-[#021c2e] transition group-hover:translate-x-1"
-          >
-            →
-          </span>
-        </div>
-      </a>
-
-      <!-- MAPA -->
-      <a
-        href="/MapaTerrenos"
-        class="group overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08]"
-      >
-        <img
-          src="/mapa.webp"
-          alt="Mapa interactivo"
-          class="aspect-[16/10] w-full rounded-[1.5rem] object-cover"
-        />
-
-        <div class="mt-6 flex items-center justify-between gap-4">
-          <div>
-            <h3 class="text-2xl font-semibold text-white">
-              Explorar terrenos por ubicación
-            </h3>
-
-            <p class="mt-2 text-sm text-white/60">
-              Encuentra propiedades directamente desde el mapa interactivo.
-            </p>
+          <div class="caption">
+            <div>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M3 12h17m-7-7 7 7-7 7" />
+            </svg>
           </div>
-
-          <span
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-2xl text-[#021c2e] transition group-hover:translate-x-1"
-          >
-            →
-          </span>
-        </div>
-      </a>
+        </a>
+      ))}
     </div>
   </div>
 </section>
+
+<style>
+  section {
+    --gold: #e0ba72;
+    background: linear-gradient(#010d15, #061725 20%, #08243a 58%, #010d15);
+    color: #fff;
+    font-family: "Manrope", Arial, sans-serif;
+    padding: clamp(3rem, 5vw, 6rem) clamp(1.1rem, 5vw, 5rem);
+  }
+  .explore { max-width: 78rem; margin: auto; }
+  header { text-align: center; margin-bottom: clamp(2rem, 3vw, 3rem); }
+  h2 {
+    font: 600 clamp(2.6rem, 4.8vw, 4.5rem)/1 "Barlow Condensed", "Arial Narrow", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .025em;
+    color: #e2e8ee;
+  }
+  @supports (-webkit-text-stroke: 1px white) {
+    h2 { -webkit-text-stroke: 1.45px #d4dee6; color: transparent; }
+  }
+  h2 span {
+    display: block;
+    margin-top: .09em;
+    color: var(--gold);
+    -webkit-text-stroke: 0;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  header p { margin: 1.25rem auto 0; font-size: clamp(1rem, 1.35vw, 1.2rem); text-wrap: balance; }
+  p { color: #c9d5df; line-height: 1.6; }
+  .choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1.75rem, 3vw, 3rem); }
+  a { display: block; text-decoration: none; color: inherit; border-radius: 1rem; }
+  .preview { overflow: hidden; border-radius: 1rem; background: #092e46; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1091 / 749; object-fit: cover; object-position: center; }
+  .caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0 .5rem; }
+  h3 { font: 700 clamp(1.25rem, 1.8vw, 1.6rem)/1.25 "Manrope", Arial, sans-serif; }
+  .caption p { margin-top: .45rem; font-size: 1rem; }
+  svg { flex: none; width: 3.25rem; height: 3.25rem; padding: .9rem; background: var(--gold); color: #061725; border-radius: 50%; }
+  a:focus-visible { outline: 3px solid var(--gold); outline-offset: 7px; }
+  a:is(:hover,:focus-visible) h3 { color: var(--gold); }
+  @media (prefers-reduced-motion: no-preference) {
+    img, svg { transition: transform .32s ease; }
+    a:is(:hover,:focus-visible) img { transform: scale(1.035); }
+    a:is(:hover,:focus-visible) svg { transform: translateX(4px); }
+  }
+  @media (max-width: 760px) {
+    .choices { grid-template-columns: 1fr; }
+    .caption { padding-top: 1rem; gap: .75rem; }
+    .caption p { font-size: .94rem; }
+    svg { width: 2.75rem; height: 2.75rem; padding: .7rem; }
+    h2 { font-size: clamp(2rem, 8.9vw, 3.3rem); }
+  }
+  @media (forced-colors: active) {
+    h2 { color: CanvasText; -webkit-text-stroke: 0; }
+  }
+</style>

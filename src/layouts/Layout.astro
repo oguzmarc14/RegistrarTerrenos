@@ -1,8 +1,9 @@
 ---
 import "/styles/global.css";
 import WhatsappBoton from "../components/ui/WhatsappBoton.astro";
-interface Props { title?: string; description?: string; image?: string; }
+interface Props { showWhatsApp?: boolean; title?: string; description?: string; image?: string; }
 const {
+  showWhatsApp = true,
   title = "Terrenos en Encarnación de Díaz | Noé Aguilera",
   description = "Conoce terrenos y propiedades en Encarnación de Díaz, Jalisco. Consulta opciones, ubicación y agenda una visita con Noé Aguilera.",
   image = "/header1.webp",
@@ -50,7 +51,7 @@ const isPrivate = privateRoutes.some((route) => Astro.url.pathname.startsWith(ro
   </head>
   <body class:list={["bg-gray-200"]}>
     <slot />
-    <WhatsappBoton />
+    {showWhatsApp && <WhatsappBoton />}
   </body>
 </html>
 

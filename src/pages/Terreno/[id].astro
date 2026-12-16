@@ -51,9 +51,9 @@ const whatsappHref = terreno
   : "#";
 ---
 
-<Layout>
+<Layout showWhatsApp={false} title={terreno?.titulo ? terreno.titulo + " | Noé Aguilera" : undefined}>
   <section
-    class="min-h-screen bg-gradient-to-b from-sky-950 via-sky-900 to-sky-950 text-white"
+    class="min-h-screen bg-gradient-to-b from-[#08243a] via-[#061725] to-[#010d15] text-white"
   >
     <Navbar />
 
@@ -76,11 +76,12 @@ const whatsappHref = terreno
 
       {
         terreno && (
-          <article class="mt-8 overflow-hidden rounded-[2rem] bg-white text-slate-900 shadow-2xl shadow-black/25">
-            <div class="grid grid-cols-1 items-start lg:grid-cols-[minmax(0,1.55fr)_minmax(350px,0.85fr)]">
+          <a href={`/Terrenos${Astro.url.search}`} class="back-link"><span aria-hidden="true">←</span> Volver al catálogo</a>
+          <article class="property">
+            <div class="property-grid">
               <!-- GALERÍA -->
               <div
-                class="min-w-0 self-start bg-slate-100 p-3 sm:p-5"
+                class="min-w-0 p-3 sm:p-5"
                 data-property-gallery
               >
                 <!-- Imagen principal -->
@@ -89,7 +90,7 @@ const whatsappHref = terreno
                     id="property-main-image"
                     src={imagenPrincipal}
                     alt={terreno.titulo}
-                    class="h-[19rem] w-full object-cover transition duration-300 sm:h-[29rem] lg:h-[34rem]"
+                    class="aspect-[4/3] w-full object-cover transition duration-300 sm:aspect-[3/2]"
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
@@ -133,9 +134,9 @@ const whatsappHref = terreno
                         type="button"
                         class:list={[
                           "gallery-thumbnail relative shrink-0 overflow-hidden rounded-xl border-2 bg-slate-200 transition duration-200",
-                          "w-28 sm:w-36 lg:w-40",
+                          "w-24 sm:w-32",
                           index === 0
-                            ? "border-sky-600 opacity-100 ring-2 ring-sky-200"
+                            ? "border-[#ab7a28] opacity-100 ring-2 ring-[#f4dca9]"
                             : "border-transparent opacity-65 hover:opacity-100",
                         ]}
                         data-index={index}
@@ -158,28 +159,11 @@ const whatsappHref = terreno
               </div>
 
               <!-- INFORMACIÓN -->
-              <div class="bg-white p-5 sm:p-7 lg:p-8">
-                <!-- Tipo -->
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="rounded-full bg-sky-950 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-white">
-                    Propiedad
-                  </span>
-
-                  {terreno.tipo && (
-                    <span class="rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-sky-800">
-                      {terreno.tipo}
-                    </span>
-                  )}
-                </div>
-
-                <!-- Título -->
-                <h1 class="mt-4 text-2xl font-bold leading-tight tracking-tight text-sky-950 sm:text-3xl lg:text-[2.15rem]">
-                  {terreno.titulo}
-                </h1>
-
-                <!-- Precio -->
-                <div class="mt-4 border-b border-slate-200 pb-5">
-                  <p class="text-3xl font-bold tracking-tight text-emerald-700">
+              <div class="summary">
+                <span class="category">{terreno.tipo || "Propiedad"}</span>
+                <h1>{terreno.titulo}</h1>
+                <div class="mt-4 border-b border-[#dfd8ca] pb-5">
+                  <p class="price">
                     {formatearPrecio(terreno.precio)}
                   </p>
 
@@ -198,61 +182,11 @@ const whatsappHref = terreno
                   )}
                 </div>
 
-                <!-- Descripción integrada -->
-                {terreno.descripcion && (
-                  <div
-                    id="property-description-container"
-                    class="border-b border-slate-200 py-5"
-                  >
-                    <div class="mb-2 flex items-center gap-2">
-                      <span class="h-5 w-1 rounded-full bg-sky-700" />
-
-                      <h2 class="text-sm font-bold uppercase tracking-[0.12em] text-sky-950">
-                        Descripción
-                      </h2>
-                    </div>
-
-                    <p
-                      id="property-description"
-                      class="description-collapsed whitespace-pre-line break-words text-sm leading-6 text-slate-600 sm:text-[0.95rem] sm:leading-7"
-                    >
-                      {terreno.descripcion}
-                    </p>
-
-                    <button
-                      type="button"
-                      id="description-toggle"
-                      class="mt-3 hidden items-center gap-1 text-sm font-bold text-sky-800 transition hover:text-sky-600"
-                      aria-expanded="false"
-                    >
-                      <span id="description-toggle-text">
-                        Ver descripción completa
-                      </span>
-
-                      <svg
-                        id="description-toggle-icon"
-                        class="h-4 w-4 transition-transform"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        aria-hidden="true"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="m6 9 6 6 6-6"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                )}
-
                 <!-- Medidas y ubicación -->
                 <div class="grid gap-3 py-5">
                   {terreno.medidas && (
                     <div class="flex items-start gap-3">
-                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-800">
+                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7efdf] text-[#896017]">
                         <svg
                           class="h-5 w-5"
                           viewBox="0 0 24 24"
@@ -270,12 +204,12 @@ const whatsappHref = terreno
                       </div>
 
                       <div class="min-w-0">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
+                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-600">
                           Medidas
                         </p>
 
                         <p class="mt-0.5 font-semibold text-slate-800">
-                          {terreno.medidas}
+                          {String(terreno.medidas).replace(/(\d)\s*m(?:2|²)\s*$/i, "$1 m²")}
                         </p>
                       </div>
                     </div>
@@ -283,7 +217,7 @@ const whatsappHref = terreno
 
                   {terreno.ubicacion && (
                     <div class="flex items-start gap-3">
-                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-800">
+                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7efdf] text-[#896017]">
                         <svg
                           class="h-5 w-5"
                           viewBox="0 0 24 24"
@@ -302,7 +236,7 @@ const whatsappHref = terreno
                       </div>
 
                       <div class="min-w-0">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
+                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-600">
                           Ubicación
                         </p>
 
@@ -327,12 +261,12 @@ const whatsappHref = terreno
                 </div>
 
                 <!-- Acciones -->
-                <div class="flex flex-col gap-3 border-t border-slate-200 pt-5">
+                <div class="flex flex-col gap-3 border-t border-[#dfd8ca] pt-5">
                   <a
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-center font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-emerald-700"
+                    class="inline-flex items-center justify-center gap-2 rounded-full bg-[#08243a] px-5 py-3.5 text-center font-bold text-white transition hover:bg-[#154265]"
                   >
                     <svg
                       class="h-5 w-5"
@@ -346,15 +280,61 @@ const whatsappHref = terreno
                     Contactar por WhatsApp
                   </a>
 
-                  <a
-                    href="/Terrenos"
-                    class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-sky-950 transition hover:border-sky-800 hover:bg-sky-50"
-                  >
-                    Volver al listado
-                  </a>
+                  {terreno.descripcion && (
+                    <a class="description-link" href="#property-description-container">Ver descripción ↓</a>
+                  )}
                 </div>
               </div>
             </div>
+            <!-- Descripción completa -->
+            {terreno.descripcion && (
+              <div
+                id="property-description-container"
+                class="border-t border-[#dfd8ca] mx-5 py-6 sm:mx-8 sm:py-8"
+              >
+                <div class="mb-2 flex items-center gap-2">
+                  <span class="h-5 w-1 rounded-full bg-[#be944c]" />
+
+                  <h2 class="text-2xl font-bold text-[#08243a]">
+                    Descripción
+                  </h2>
+                </div>
+
+                <p
+                  id="property-description"
+                  class="description-collapsed max-w-[80ch] whitespace-pre-line break-words text-sm leading-6 text-slate-600 sm:text-[0.95rem] sm:leading-7"
+                >
+                  {terreno.descripcion}
+                </p>
+
+                <button
+                  type="button"
+                  id="description-toggle" aria-controls="property-description"
+                  class="mt-3 hidden items-center gap-1 text-sm font-bold text-sky-800 transition hover:text-sky-600"
+                  aria-expanded="false"
+                >
+                  <span id="description-toggle-text">
+                    Ver descripción completa
+                  </span>
+
+                  <svg
+                    id="description-toggle-icon"
+                    class="h-4 w-4 transition-transform"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m6 9 6 6 6-6"
+                    />
+                  </svg>
+                </button>
+              </div>
+            )}
           </article>
         )
       }
@@ -365,6 +345,20 @@ const whatsappHref = terreno
 </Layout>
 
 <style>
+  .back-link, .property { font-family: "Manrope", Arial, sans-serif; }
+  .back-link { display:inline-flex; align-items:center; gap:.65rem; padding:1.3rem 0; color:#eed09a; font-weight:600; }
+  .property { background:#fffdf9; border-radius:24px; color:#08243a; overflow:hidden; }
+  .property-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr); align-items:center; }
+  .summary { min-width:0; overflow-wrap:anywhere; padding:clamp(1.25rem,2.2vw,2.25rem); }
+  .category { display:inline-block; padding:.4rem 1rem; border-radius:2rem; background:#f3d59e; font-size:.82rem; font-weight:700; text-transform:capitalize; }
+  h1 { margin-top:1rem; font-size:clamp(1.6rem,2.25vw,2.15rem); font-weight:700; line-height:1.17; text-wrap:pretty; }
+  .price { color:#896017; font-weight:600; font-size:clamp(1.25rem,1.8vw,1.55rem); }
+  .description-link { text-align:center; font-weight:700; padding:.6rem; }
+  .property a:focus-visible, .property button:focus-visible { outline:3px solid #ac7724; outline-offset:2px; }
+  @media(max-width: 960px) {
+    .property-grid { grid-template-columns:minmax(0,1fr); }
+    .summary { padding-top:.5rem; }
+  }
   .description-collapsed {
     display: -webkit-box;
     overflow: hidden;
@@ -441,12 +435,12 @@ const whatsappHref = terreno
         const isActive = index === currentIndex;
 
         thumbnail.classList.toggle(
-          "border-sky-600",
+          "border-[#ab7a28]",
           isActive
         );
 
         thumbnail.classList.toggle("ring-2", isActive);
-        thumbnail.classList.toggle("ring-sky-200", isActive);
+        thumbnail.classList.toggle("ring-[#f4dca9]", isActive);
         thumbnail.classList.toggle("opacity-100", isActive);
 
         thumbnail.classList.toggle(

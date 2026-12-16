@@ -7,56 +7,38 @@ const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
 ---
 
-<Layout>
+<Layout showWhatsApp={false} title="Mapa de terrenos y casas en Encarnación de Díaz | Noé Aguilera" description="Explora propiedades en venta en Encarnación de Díaz, Jalisco y sus alrededores. Filtra por tipo y consulta fotos, precios y ubicación.">
   <Navbar />
-
-  <section class="mapa-hero">
-    <span class="badge">📍 Mapa interactivo</span>
-
-    <h2 class="titulo-mapa">
-      Propiedades disponibles en Encarnación de Díaz
-    </h2>
-
-    <p>
-      Terrenos, casas, departamentos y propiedades comerciales identificadas por color.
-    </p>
-  </section>
-
-  <section class="filtros-mapa">
+  <main>
+    <header>
+      <span>Mapa inmobiliario</span>
+      <h1>Propiedades en <em>Encarnación de Díaz</em></h1>
+      <p>Selecciona un marcador para ver fotos, precio y ubicación.</p>
+    </header>
+    <div class="filters" role="group" aria-label="Filtrar por tipo de propiedad">
     <button class="filter-btn active" data-tipo="todos">Todos <span id="count-todos">0</span></button>
     <button class="filter-btn" data-tipo="terreno">Terrenos <span id="count-terreno">0</span></button>
     <button class="filter-btn" data-tipo="casa">Casas <span id="count-casa">0</span></button>
     <button class="filter-btn" data-tipo="propiedad-comercial">Propiedades comerciales <span id="count-propiedad-comercial">0</span></button>
     <button class="filter-btn" data-tipo="departamento">Departamentos <span id="count-departamento">0</span></button>
     <button class="filter-btn" data-tipo="terreno-comercial">Terrenos comerciales <span id="count-terreno-comercial">0</span></button>
-  </section>
-
-  <section class="mapa-wrapper">
-    <aside class="mapa-leyenda">
-      <h2>Índice del mapa</h2>
-      <p>Los colores indican el tipo de propiedad.</p>
-
-      <div class="leyenda-grid">
-        <div class="leyenda-item"><span class="dot terreno"></span> Terrenos</div>
-        <div class="leyenda-item"><span class="dot casa"></span> Casas</div>
-        <div class="leyenda-item"><span class="dot propiedad-comercial"></span> Propiedades comerciales</div>
-        <div class="leyenda-item"><span class="dot departamento"></span> Departamentos</div>
-        <div class="leyenda-item"><span class="dot terreno-comercial"></span> Terrenos comerciales</div>
-      </div>
-
-      <div class="leyenda-status">
-        Mostrando: <strong id="estado-filtro">Todas las propiedades</strong>
-      </div>
-    </aside>
-
-    <div id="map"></div>
-  </section>
-
+    </div>
+    <div class="tools">
+      <a id="map-catalog" href={`/Terrenos${Astro.url.search}`}>← Ver catálogo</a>
+      <span id="estado-filtro" role="status">Cargando ubicaciones…</span>
+      <button id="fit" type="button" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg>
+        Ver todas las ubicaciones
+      </button>
+    </div>
+    <div id="map" role="region" aria-label="Mapa interactivo de propiedades"></div>
+  </main>
   <Footer />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <script define:vars={{ supabaseUrl, supabaseKey }} type="module">
+    import { filtrarCatalogo, precioTotal } from "/catalogo.js";
     import * as L from "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js";
 
     const tipos = {
@@ -92,26 +74,42 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
       return alias[limpio] || limpio;
     }
 
-    const map = L.map("map").setView([21.515091, -102.235731], 13);
+    const map = L.map("map", {scrollWheelZoom:false}).setView([21.515091, -102.235731], 14);
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "© OpenStreetMap",
     }).addTo(map);
 
-    const markersLayer = L.layerGroup().addTo(map);
+    const markersLayer = L.featureGroup().addTo(map);
 
-    const res = await fetch(`${supabaseUrl}/rest/v1/Terrenos?select=*`, {
+    const estado = document.getElementById("estado-filtro");
+    const fit = document.getElementById("fit");
+    const botones = [...document.querySelectorAll(".filter-btn")];
+    for (const btn of botones) {
+      const info = tipos[btn.dataset.tipo];
+      if (info) btn.style.setProperty("--dot", info.color);
+    }
+    async function cargar() {
+    const res = await fetch(`${supabaseUrl}/rest/v1/Terrenos?select=id,titulo,ubicacion,precio,tipo,latitud,longitud,imagenes`, {
       headers: {
         apikey: supabaseKey,
         Authorization: `Bearer ${supabaseKey}`,
       },
     });
 
-    const terrenos = await res.json();
+    if (!res.ok) throw new Error("Error al obtener el catálogo");
+    return res.json();
+    }
+    const terrenos = await cargar().catch(() => null);
+    if (!terrenos) {
+      estado.textContent = "No se pudo cargar el mapa. Recarga la página.";
+      throw new Error("Sin datos de propiedades");
+    }
 
+    const filtros = new URLSearchParams(location.search);
     const propiedades = Array.isArray(terrenos)
-      ? terrenos
-          .filter((item) => item.latitud !== null && item.longitud !== null)
+      ? filtrarCatalogo(terrenos, filtros)
+          .filter((item) => Number(item.latitud) && Number(item.longitud) && Math.abs(item.latitud) <= 90 && Math.abs(item.longitud) <= 180)
           .map((item) => ({
             ...item,
             tipoNormalizado: normalizarTipo(item.tipo),
@@ -143,7 +141,7 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
       });
     }
 
-    function renderMarkers(tipoSeleccionado = "todos") {
+    function renderMarkers(tipoSeleccionado = "todos", local = false) {
       markersLayer.clearLayers();
 
       const filtradas =
@@ -151,10 +149,10 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
           ? propiedades
           : propiedades.filter((item) => item.tipoNormalizado === tipoSeleccionado);
 
-      document.getElementById("estado-filtro").textContent =
-        tipoSeleccionado === "todos"
-          ? `Todas las propiedades (${filtradas.length})`
-          : `${tipos[tipoSeleccionado]?.label || "Propiedades"} (${filtradas.length})`;
+      estado.textContent = filtradas.length === 0 ? "Sin ubicaciones para estos filtros" :
+        filtradas.length === 1 ? "1 propiedad en el mapa" : filtradas.length + " propiedades en el mapa";
+      fit.disabled = !filtradas.length;
+      botones.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.tipo === tipoSeleccionado)));
 
       filtradas.forEach((item) => {
         const lat = Number(item.latitud);
@@ -168,200 +166,104 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
 
         const marker = L.marker([lat, lng], {
           icon: crearIcono(item.tipoNormalizado),
+          title: item.titulo || infoTipo.label,
         }).addTo(markersLayer);
 
-        marker.bindPopup(`
-          <div class="popup-card">
-            ${imagen ? `<img src="${imagen}" class="popup-img" />` : ""}
-            <span class="popup-tipo" style="color:${infoTipo.color}">
-              ${infoTipo.label}
-            </span>
-            <h3>${item.titulo ?? "Propiedad disponible"}</h3>
-            <p>${item.ubicacion ?? ""}</p>
-            <strong>$${item.precio ?? "0"}</strong>
-            <a href="/Terreno/${item.id}" style="background:${infoTipo.color}">
-              Ver detalles →
-            </a>
-          </div>
-        `);
+        marker.bindPopup(() => {
+          const ficha = document.createElement("article");
+          ficha.className = "map-card";
+          if (imagen) {
+            const foto = document.createElement("img");
+            foto.src = imagen;
+            foto.alt = "";
+            ficha.append(foto);
+          }
+          function texto(tag, value) {
+            const node = document.createElement(tag);
+            node.textContent = value;
+            ficha.append(node);
+            return node;
+          }
+          texto("small", infoTipo.label);
+          texto("h2", item.titulo || "Propiedad disponible");
+          const precio = precioTotal(item.precio);
+          texto("strong", precio ? "$" + precio.toLocaleString("es-MX") + " MXN" : item.precio || "Precio a consultar");
+          if (item.ubicacion) texto("span", item.ubicacion);
+          texto("a", "Ver propiedad →").href = "/Terreno/" + encodeURIComponent(item.id) + location.search;
+          return ficha;
+        }, { maxWidth: 260, autoPanPaddingTopLeft: [50, 24], autoPanPaddingBottomRight: [8, 24] });
       });
 
-      if (filtradas.length > 0) {
-        const bounds = L.latLngBounds(
-          filtradas.map((item) => [Number(item.latitud), Number(item.longitud)])
-        );
-
-        map.fitBounds(bounds, {
-          padding: [60, 60],
-          maxZoom: 15,
-        });
-      }
+      fit.onclick = () => {
+        if (filtradas.length) {
+          map.closePopup();
+          map.fitBounds(markersLayer.getBounds(), {padding:[36,48], maxZoom:15});
+        }
+      };
+      if (filtradas.length && !local) fit.onclick();
     }
 
     actualizarContadores();
-    renderMarkers("todos");
+    const inicial = normalizarTipo(filtros.get("tipo"));
+    const activo = Object.hasOwn(tipos, inicial) ? inicial : "todos";
+    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tipo === activo));
+    const local = !filtros.size && propiedades.some(p => map.getBounds().contains([p.latitud,p.longitud]));
+    renderMarkers(activo, local);
+    const selected = document.querySelector(".filter-btn.active");
+    selected.parentElement.scrollLeft = selected.offsetLeft - selected.parentElement.offsetLeft;
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
+        if (btn.dataset.tipo === "todos") filtros.delete("tipo");
+        else filtros.set("tipo", btn.dataset.tipo === "propiedad-comercial" ? "comercial" : btn.dataset.tipo);
+        history.replaceState(history.state, "", location.pathname + (filtros.size ? "?" + filtros : ""));
+        document.getElementById("map-catalog").href = "/Terrenos" + location.search;
         renderMarkers(btn.dataset.tipo);
       });
     });
   </script>
 
   <style>
-    :global(body) {
-      background: #06263a;
+    main { color:#fff; background:linear-gradient(#08243a,#061725 60%,#010d15); padding:clamp(1.6rem,3vw,3rem) clamp(1rem,4vw,3rem) 3rem; font:500 1rem "Manrope",Arial,sans-serif; }
+    header { text-align:center; }
+    header span { display:inline-flex; align-items:center; gap:1rem; color:#e0ba72; font:600 .86rem Georgia,serif; letter-spacing:.18em; text-transform:uppercase; }
+    header span::before,header span::after { content:""; height:1px; width:3rem; background:currentColor; }
+    h1 { font-size:clamp(2.1rem,4vw,4rem); font-weight:600; line-height:1.08; text-wrap:balance; margin:.9rem auto; letter-spacing:-.025em; }
+    em,.tools a,.tools button { color:#eac580; font-style:normal; }
+    header p,.tools span { color:#cbd8e3; }
+    .filters,.tools,#map { max-width:1440px; margin-inline:auto; }
+    .filters { display:flex; justify-content:safe center; gap:.65rem; overflow:auto; padding:.4rem; margin-top:1.4rem; }
+    button { cursor:pointer; }
+    .filter-btn,.tools button { display:flex; align-items:center; justify-content:center; gap:.55rem; min-height:46px; white-space:nowrap; }
+    .filter-btn { border-radius:40px; border:1px solid #ffffff45; background:#ffffff06; padding:0 1rem; font-size:.92rem; font-weight:600; }
+    .filter-btn:not([data-tipo=todos])::before { content:""; background:var(--dot); border-radius:50%; width:.75rem; height:.75rem; box-shadow:0 0 0 1px #0003; }
+    .filter-btn span { font-size:.8rem; padding:.15rem .45rem; background:#ffffff1c; border-radius:1rem; }
+    .filter-btn.active { background:#e0ba72; color:#061725; border-color:#e0ba72; }
+    .active span { background:#07172519; }
+    .filter-btn:hover { border-color:#e0ba72; }
+    .tools { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; font-weight:600; font-size:.94rem; margin-block:.7rem; }
+    .tools button { justify-self:end; }
+    .tools a { justify-self:start; }
+    .tools a:hover,.tools button:hover { text-decoration:underline; }
+    #map { height:clamp(500px,67vh,850px); border-radius:22px; isolation:isolate; background:#e6ebef; }
+    :global(#map .leaflet-popup-content-wrapper) { padding:0; background:#fffdf9; border-radius:18px; overflow:hidden; }
+    :global(#map .leaflet-popup-content) { margin:0; }
+    :global(#map .leaflet-popup-close-button) { top:7px; right:7px; width:32px; height:32px; line-height:32px; border-radius:50%; background:#061725; color:white; }
+    :global(#map .map-card) { width:min(255px,64vw); display:grid; gap:6px; font:500 .88rem "Manrope",Arial,sans-serif; color:#08243a; padding:15px; overflow-wrap:anywhere; }
+    :global(#map .map-card img) { width:calc(100% + 30px); max-width:none; height:120px; margin:-15px -15px 6px; object-fit:cover; }
+    :global(#map .map-card h2) { font:bold 1rem/1.2 Georgia,serif; }
+    :global(#map .map-card strong) { color:#896017; font-size:1rem; }
+    :global(#map .map-card a) { background:#08243a; color:white; border-radius:32px; padding:12px; text-align:center; font-weight:700; margin-top:4px; }
+    @media(max-width:760px) {
+      .filters { justify-content:flex-start; margin-top:.8rem; }
+      header p { font-size:.9rem; text-wrap:balance; }
+      .tools { grid-template-columns:1fr auto; font-size:.82rem; }
+      .tools span { grid-column:1/-1; grid-row:1; text-align:center; }
+      #map { height:65svh; min-height:440px; border-radius:16px; }
+      .tools button { white-space:normal; max-width:11rem; }
     }
-
-    .mapa-hero {
-      padding: 3.4rem 1.5rem 2rem;
-      text-align: center;
-      color: white;
-      background:
-        radial-gradient(circle at top, rgba(13, 115, 164, 0.45), transparent 35%),
-        linear-gradient(180deg, #06263a 0%, #041b2b 100%);
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.55rem 1.1rem;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .titulo-mapa {
-      max-width: 1100px;
-      margin: 1rem auto 0.75rem;
-      font-size: clamp(2rem, 3vw, 3.1rem);
-      line-height: 1.08;
-      font-weight: 900;
-      color: white;
-    }
-
-    .mapa-hero p {
-      max-width: 680px;
-      margin: 0 auto;
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 1rem;
-    }
-
-    .filtros-mapa {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.8rem;
-      justify-content: center;
-      padding: 1.5rem;
-      background: #041b2b;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .filter-btn {
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
-      color: white;
-      padding: 0.8rem 1.2rem;
-      border-radius: 999px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.25s ease;
-    }
-
-    .filter-btn span {
-      display: inline-flex;
-      margin-left: 0.4rem;
-      min-width: 1.5rem;
-      height: 1.5rem;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      font-size: 0.75rem;
-    }
-
-    .filter-btn:hover,
-    .filter-btn.active {
-      background: #0b79aa;
-      border-color: #0b79aa;
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-    }
-
-    .mapa-wrapper {
-      position: relative;
-      padding: 1.5rem;
-      background: #041b2b;
-    }
-
-    .mapa-leyenda {
-      position: absolute;
-      z-index: 700;
-      top: 2.5rem;
-      left: 2.5rem;
-      width: min(350px, calc(100% - 5rem));
-      border-radius: 24px;
-      padding: 1.2rem;
-      background: rgba(4, 27, 43, 0.92);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(12px);
-    }
-
-    .mapa-leyenda h2 {
-      margin: 0 0 0.35rem;
-      font-size: 1.1rem;
-    }
-
-    .mapa-leyenda p {
-      margin: 0 0 1rem;
-      color: rgba(255, 255, 255, 0.72);
-      font-size: 0.9rem;
-    }
-
-    .leyenda-grid {
-      display: grid;
-      gap: 0.65rem;
-    }
-
-    .leyenda-item {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 999px;
-      display: inline-block;
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
-    }
-
-    .dot.terreno { background: #0ea5e9; }
-    .dot.casa { background: #22c55e; }
-    .dot.propiedad-comercial { background: #a855f7; }
-    .dot.departamento { background: #eab308; }
-    .dot.terreno-comercial { background: #f97316; }
-
-    #map {
-      height: 72vh;
-      width: 100%;
-      border-radius: 28px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-    }
-
     :global(.custom-marker) {
       background: transparent;
       border: none;
@@ -386,52 +288,5 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
       margin: 8px auto;
     }
 
-    :global(.popup-card) {
-      width: 240px;
-      font-family: system-ui, sans-serif;
-    }
-
-    :global(.popup-img) {
-      width: 100%;
-      height: 130px;
-      object-fit: cover;
-      border-radius: 14px;
-      margin-bottom: 10px;
-    }
-
-    :global(.popup-card a) {
-      display: block;
-      text-align: center;
-      color: white;
-      padding: 0.65rem;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 800;
-    }
-
-    @media (max-width: 768px) {
-      .mapa-hero {
-        padding: 2.4rem 1.1rem 1.6rem;
-      }
-
-      .titulo-mapa {
-        font-size: clamp(1.8rem, 8vw, 2.7rem);
-      }
-
-      .mapa-wrapper {
-        padding: 1rem;
-      }
-
-      .mapa-leyenda {
-        position: static;
-        width: 100%;
-        margin-bottom: 1rem;
-      }
-
-      #map {
-        height: 70vh;
-        border-radius: 18px;
-      }
-    }
   </style>
 </Layout>

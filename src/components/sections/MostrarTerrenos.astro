@@ -1,72 +1,66 @@
 ---
-import Layout from "../../layouts/Layout.astro";
 import Footer from "./Footer.astro";
-import TipoTerreno from "../ui/TipoTerreno.astro";
+const tipos = [
+  ["", "Todas", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
+  ["terreno", "Terrenos", "M3 17 8 5l13 2-4 13zM8 5l4 9 9-7"],
+  ["casa", "Casas", "M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7"],
+  ["departamento", "Departamentos", "M5 21V3h14v18M3 21h18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-6h4v6"],
+  ["comercial", "Propiedades comerciales", "M4 11v10h16V11M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 21v-6h6v6"],
+  ["terreno-comercial", "Terrenos comerciales", "M4 22V3M2 5h20M9 5v4m10-4v4M7 9h14v10H7zM11 14h6"],
+];
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
 ---
 
-<Layout>
   <div
-    class="min-h-screen bg-gradient-to-b from-sky-950 via-[#075985] to-sky-950"
+    class="min-h-screen bg-gradient-to-b from-[#08243a] via-[#061725] to-[#010d15]"
   >
     <main>
       <section
-        class="mx-auto max-w-[96rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14"
+        class="mx-auto max-w-[96rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-14"
       >
-        <!-- ENCABEZADO -->
-        <div class="mx-auto mb-9 max-w-5xl text-center">
-          <span
-            class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-100 backdrop-blur-sm"
-          >
-            <svg
-              class="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"></path>
-            </svg>
-
-            Catálogo de propiedades
-          </span>
-
-          <h1
-            class="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl"
-          >
-            Encuentra el terreno ideal para ti
-          </h1>
-
-          <p
-            class="mx-auto mt-4 max-w-2xl text-sm leading-7 text-sky-100/80 sm:text-base"
-          >
-            Conoce nuestras propiedades disponibles y solicita información
-            directamente por WhatsApp.
-          </p>
-
-          <h3
-            class:list={[
-              "xl:text-4xl",
-              "text-white",
-              "text-3xl",
-              "text-center",
-            ]}
-          >
-            ¿Que tipo de terrenos buscas?
-          </h3>
-          <TipoTerreno />
-
-          <p
-            id="contador-propiedades"
-            class="mt-3 hidden text-sm font-semibold text-sky-200"
-          >
-          </p>
+        <div class="catalog">
+          <header>
+            <span>Catálogo inmobiliario</span>
+            <h1>Encuentra tu <em>próxima propiedad</em></h1>
+            <p>Terrenos, casas y propiedades comerciales en Encarnación de Díaz, Jalisco.</p>
+          </header>
+          <form id="catalog-search" role="search" aria-label="Buscar propiedades">
+            <div class="search-row">
+              <label class="query">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="search" name="q" aria-label="Nombre o ubicación" placeholder="Buscar por nombre o ubicación" maxlength="100" />
+              </label>
+              <label>Desde<input type="number" name="min" min="0" inputmode="numeric" placeholder="$ Mínimo" aria-label="Precio mínimo en MXN" /></label>
+              <label>Hasta<input type="number" name="max" min="0" inputmode="numeric" placeholder="$ Máximo" aria-label="Precio máximo en MXN" /></label>
+              <button type="submit">Buscar</button>
+            </div>
+            <div class="categories" role="group" aria-label="Tipo de propiedad">
+              {tipos.map(([tipo, nombre, icono]) => (
+                <button type="button" data-tipo={tipo} aria-pressed={tipo === "" ? "true" : "false"}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono}/></svg>{nombre}
+                </button>
+              ))}
+            </div>
+            <div class="results-bar">
+              <div>
+                <p id="contador-propiedades" role="status">Cargando propiedades…</p>
+                <button type="reset" hidden>Limpiar filtros</button>
+              </div>
+              <div>
+                <select name="orden" aria-label="Ordenar propiedades">
+                  <option value="">Más recientes</option>
+                  <option value="asc">Menor precio</option>
+                  <option value="desc">Mayor precio</option>
+                </select>
+                <a id="catalog-map" href="/MapaTerrenos">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg>Ver mapa
+                </a>
+              </div>
+            </div>
+            <p id="price-note" hidden>Precio total en MXN. Los precios por m² y a consultar se excluyen del presupuesto o aparecen al final al ordenar.</p>
+          </form>
         </div>
 
         <!-- CONTENEDOR -->
@@ -105,9 +99,9 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
 
     <Footer />
   </div>
-</Layout>
 
 <script type="module">
+  import { filtrarCatalogo, precioTotal } from "/catalogo.js";
   import { createClient } from "https://esm.sh/@supabase/supabase-js";
 
   const contenedor = document.getElementById("contenedor-terrenos");
@@ -270,10 +264,6 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
     const titulo =
       String(terreno.titulo ?? "").trim() || "Propiedad disponible";
 
-    const descripcion =
-      String(terreno.descripcion ?? "").trim() ||
-      "Solicita información para conocer todos los detalles de esta propiedad.";
-
     const tipo = String(terreno.tipo ?? "").trim() || "Propiedad";
 
     const medidas = String(terreno.medidas ?? "").trim() || "Consultar medidas";
@@ -299,229 +289,44 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
 
     const id = encodeURIComponent(String(terreno.id ?? ""));
 
+    const superficie = medidas.replace(/(\d)\s*m(?:2|²)\s*$/i, "$1 m²");
+
     return `
-      <article
-        class="property-card group relative flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-white/20 bg-white shadow-[0_20px_55px_rgba(2,6,23,0.22)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_30px_75px_rgba(2,6,23,0.3)]"
-      >
-        <!-- IMAGEN -->
-        <div class="relative aspect-[16/10] overflow-hidden bg-slate-200">
-          ${
-            imagenPrincipal
-              ? `
-                <img
-                  src="${escaparHTML(imagenMiniatura)}"
-                  data-original-url="${escaparHTML(imagenPrincipal)}"
-                  alt="${escaparHTML(titulo)}"
-                  class="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.055]"
-                  loading="lazy"
-                  decoding="async"
-                />
-              `
-              : `
-                <img
-                  src="/no-image.jpg"
-                  alt="Propiedad sin fotografía"
-                  class="h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              `
-          }
-
-          <!-- Oscurecimiento inferior -->
-          <div
-            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/15"
-          ></div>
-
-          <!-- Tipo de propiedad -->
-          <span
-            class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-sky-950/80 px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-white shadow-lg backdrop-blur-md"
-          >
-            <svg
-              class="h-3.5 w-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 21h18M5 21V8l7-5 7 5v13"
-              />
-            </svg>
-
-            ${escaparHTML(tipo)}
-          </span>
-
-          ${
-            cantidadFotos > 0
-              ? `
-                <span
-                  class="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md"
-                  aria-label="${cantidadFotos} fotografías"
-                >
-                  <svg
-                    class="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    aria-hidden="true"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M4 7a2 2 0 0 1 2-2h2l1-2h6l1 2h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"
-                    />
-                    <circle cx="12" cy="12.5" r="3.5" />
-                  </svg>
-
-                  ${cantidadFotos}
-                </span>
-              `
-              : ""
-          }
-
-          <!-- Ubicación sobre fotografía -->
-          <div
-            class="absolute inset-x-4 bottom-4 flex items-center gap-2 text-sm font-semibold text-white"
-          >
-            <svg
-              class="h-5 w-5 shrink-0 text-sky-200"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z"
-              />
-              <circle cx="12" cy="9" r="2.5" />
-            </svg>
-
-            <span class="line-clamp-1">
+      <article class="listing">
+        <div class="listing-media">
+          ${imagenPrincipal ? `
+            <img src="${escaparHTML(imagenMiniatura)}" data-original-url="${escaparHTML(imagenPrincipal)}"
+              alt="${escaparHTML(titulo)}" loading="lazy" decoding="async" />
+          ` : "<span>Fotografía no disponible</span>"}
+          <span class="listing-type">${escaparHTML(tipo)}</span>
+          ${cantidadFotos ? `
+            <span class="listing-count">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v15H3Z"/><circle cx="12" cy="13" r="4"/></svg>
+              ${cantidadFotos}<span class="sr-only"> fotografías</span>
+            </span>` : ""}
+        </div>
+        <div class="listing-content">
+          <h2>${escaparHTML(titulo)}</h2>
+          <p class="listing-price">${escaparHTML(precio)}</p>
+          <div class="listing-meta">
+            <span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
               ${escaparHTML(ubicacion)}
             </span>
+            <span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10V4h6m6 0h6v6m0 4v6h-6M9 20H3v-6m5 2 8-8"/></svg>
+              ${escaparHTML(superficie)}
+            </span>
           </div>
-        </div>
-
-        <!-- INFORMACIÓN -->
-        <div class="flex flex-1 flex-col p-5 sm:p-6">
-          <div>
-            <h2
-              class="line-clamp-2 min-h-[3.5rem] text-xl font-bold leading-7 tracking-tight text-sky-950 sm:text-[1.4rem]"
-            >
-              ${escaparHTML(titulo)}
-            </h2>
-
-            <p
-              class="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600"
-            >
-              ${escaparHTML(descripcion)}
-            </p>
-          </div>
-
-          <!-- PRECIO -->
-          <div class="mt-5 border-y border-slate-200 py-4">
-            <p
-              class="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-slate-400"
-            >
-              Precio
-            </p>
-
-            <p
-              class="mt-1 text-2xl font-extrabold tracking-tight text-emerald-700"
-            >
-              ${escaparHTML(precio)}
-            </p>
-          </div>
-
-          <!-- DATOS -->
-          <div class="mt-4 grid gap-3">
-            <div
-              class="flex min-h-[4.5rem] items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5"
-            >
-              <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-800"
-              >
-                <svg
-                  class="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M4 20 20 4M8 4h12v12M4 8v12h12"
-                  />
-                </svg>
-              </div>
-
-              <div class="min-w-0">
-                <p
-                  class="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-slate-400"
-                >
-                  Medidas
-                </p>
-
-                <p
-                  class="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-slate-800"
-                >
-                  ${escaparHTML(medidas)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- BOTONES -->
-          <div class="mt-auto grid grid-cols-[1fr_auto] gap-3 pt-5">
-            <a
-              href="/Terreno/${id}"
-              aria-label="Ver detalles de ${escaparHTML(titulo)}"
-              class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-950 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-sky-950/20 transition duration-200 hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-300"
-            >
+          <div class="listing-actions">
+            <a href="/Terreno/${id}" aria-label="Ver propiedad: ${escaparHTML(titulo)}">
               Ver propiedad
-
-              <svg
-                class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="m9 18 6-6-6-6"
-                />
-              </svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </a>
-
-            <a
-              href="${escaparHTML(whatsappHref)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Solicitar información por WhatsApp"
-              title="Solicitar información por WhatsApp"
-              class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-900/20 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300"
-            >
-              <svg
-                class="h-6 w-6"
-                viewBox="0 0 32 32"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M16 3C9.373 3 4 8.373 4 15c0 2.604.787 5.004 2.145 7.017L4 29l7.17-2.104C12.19 27.184 14.05 27.5 16 27.5c6.627 0 12-5.373 12-12S22.627 3 16 3Zm0 22c-1.702 0-3.3-.393-4.728-1.088l-.338-.168-4.26 1.248 1.264-4.147-.22-.34A8.932 8.932 0 0 1 7 15c0-4.963 4.037-9 9-9s9 4.037 9 9-4.037 9-9 9Zm4.998-6.682c-.273-.137-1.616-.797-1.867-.888s-.433-.137-.613.137c-.18.273-.703.888-.862 1.07-.16.18-.32.205-.593.068-.273-.137-1.15-.423-2.191-1.345-.81-.723-1.357-1.616-1.516-1.889-.16-.273-.017-.42.12-.557.124-.124.273-.32.41-.48.137-.16.182-.273.273-.456.091-.18.046-.34-.023-.48-.068-.137-.613-1.48-.84-2.03-.221-.53-.446-.46-.613-.468l-.523-.009c-.18 0-.48.068-.733.34s-.96.94-.96 2.29.983 2.656 1.12 2.84c.137.182 1.937 2.957 4.693 4.144.657.283 1.17.453 1.57.58.66.21 1.26.18 1.733.11.53-.079 1.616-.658 1.844-1.295.228-.637.228-1.182.16-1.295-.068-.114-.25-.183-.523-.32Z" />
-              </svg>
+            <a href="${escaparHTML(whatsappHref)}" target="_blank" rel="noopener noreferrer"
+              aria-label="WhatsApp: consultar ${escaparHTML(titulo)}">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.373 3 4 8.373 4 15c0 2.604.787 5.004 2.145 7.017L4 29l7.17-2.104C12.19 27.184 14.05 27.5 16 27.5c6.627 0 12-5.373 12-12S22.627 3 16 3Zm0 22c-1.702 0-3.3-.393-4.728-1.088l-.338-.168-4.26 1.248 1.264-4.147-.22-.34A8.932 8.932 0 0 1 7 15c0-4.963 4.037-9 9-9s9 4.037 9 9-4.037 9-9 9Zm4.998-6.682c-.273-.137-1.616-.797-1.867-.888s-.433-.137-.613.137c-.18.273-.703.888-.862 1.07-.16.18-.32.205-.593.068-.273-.137-1.15-.423-2.191-1.345-.81-.723-1.357-1.616-1.516-1.889-.16-.273-.017-.42.12-.557.124-.124.273-.32.41-.48.137-.16.182-.273.273-.456.091-.18.046-.34-.023-.48-.068-.137-.613-1.48-.84-2.03-.221-.53-.446-.46-.613-.468l-.523-.009c-.18 0-.48.068-.733.34s-.96.94-.96 2.29.983 2.656 1.12 2.84c.137.182 1.937 2.957 4.693 4.144.657.283 1.17.453 1.57.58.66.21 1.26.18 1.733.11.53-.079 1.616-.658 1.844-1.295.228-.637.228-1.182.16-1.295-.068-.114-.25-.183-.523-.32Z" /></svg>
+              WhatsApp
             </a>
           </div>
         </div>
@@ -531,6 +336,7 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
 
   async function cargarTerrenos() {
     if (!supabaseUrl || !supabaseKey) {
+      contador.textContent = "Catálogo no disponible";
       console.error(
         "Faltan las variables públicas de configuración de Supabase.",
       );
@@ -547,7 +353,7 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
       const { data, error } = await supabase
         .from("Terrenos")
         .select(
-          "id, titulo, descripcion, precio, imagenes, medidas, ubicacion, tipo, fecha",
+          "id, titulo, precio, imagenes, medidas, ubicacion, tipo, fecha",
         )
         .order("fecha", { ascending: false });
 
@@ -565,17 +371,72 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
         return;
       }
 
-      contenedor.innerHTML = data.map(crearTarjeta).join("");
+      iniciarFiltros(data);
+    } catch (error) {
+      console.error("Error al cargar los terrenos:", error);
+      contador.textContent = "Catálogo no disponible";
+      mostrarError();
+    } finally {
+      contenedor.setAttribute("aria-busy", "false");
+    }
+  }
 
-      if (contador) {
-        contador.textContent =
-          data.length === 1
-            ? "1 propiedad disponible"
-            : `${data.length} propiedades disponibles`;
+  function iniciarFiltros(data) {
+    const form = document.getElementById("catalog-search");
+    const { q, min, max, orden } = form.elements;
+    const botones = [...form.querySelectorAll("[data-tipo]")];
+    const limpiar = form.querySelector("[type=reset]");
+    const mapa = document.getElementById("catalog-map");
+    const params = new URLSearchParams(location.search);
+    for (const campo of [q, min, max, orden]) campo.value = params.get(campo.name) || "";
+    let tipo = botones.find(b => b.dataset.tipo === params.get("tipo"))?.dataset.tipo || "";
+    let timer;
 
-        contador.classList.remove("hidden");
+    function aplicar() {
+      clearTimeout(timer);
+      max.setCustomValidity(min.value && max.value && min.valueAsNumber > max.valueAsNumber
+        ? "El máximo debe ser igual o mayor que el mínimo." : "");
+      if (!form.reportValidity()) return;
+      const filtros = new URLSearchParams();
+      for (const campo of [q, min, max, orden]) {
+        if (campo.value.trim()) filtros.set(campo.name, campo.value.trim());
       }
+      if (tipo) filtros.set("tipo", tipo);
+      for (const b of botones) b.setAttribute("aria-pressed", String(b.dataset.tipo === tipo));
+      const sufijo = filtros.size ? "?" + filtros : "";
+      history.replaceState(history.state, "", location.pathname + sufijo);
+      mapa.href = "/MapaTerrenos" + sufijo;
+      limpiar.hidden = !filtros.size;
+      document.getElementById("price-note").hidden = !(min.value || max.value || orden.value);
+      const lista = filtrarCatalogo(data, filtros).filter(item => !tipo || item.tipo?.trim().toLowerCase() === tipo);
+      if (orden.value) lista.sort((a,b) => {
+        const x = precioTotal(a.precio), y = precioTotal(b.precio);
+        if (x === null || y === null) return Number(x === null) - Number(y === null);
+        return orden.value === "asc" ? x - y : y - x;
+      });
+      contador.textContent = lista.length === 1 ? "1 propiedad disponible" : lista.length + " propiedades disponibles";
+      contenedor.innerHTML = lista.length ? lista.map(crearTarjeta).join("") :
+        '<p class="col-span-full py-12 text-center text-white">No hay coincidencias. Prueba otra zona o amplía el presupuesto.</p>';
+      for (const enlace of contenedor.querySelectorAll('a[href^="/Terreno/"]')) enlace.search = sufijo;
+      activarMiniaturas();
+    }
 
+    form.addEventListener("submit", e => { e.preventDefault(); aplicar(); });
+    q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(aplicar, 250); });
+    for (const campo of [min, max]) campo.addEventListener("input", () => {
+      max.setCustomValidity("");
+      clearTimeout(timer);
+      timer = setTimeout(aplicar, 650);
+    });
+    orden.addEventListener("change", aplicar);
+    botones.forEach(b => b.addEventListener("click", () => { tipo = b.dataset.tipo; aplicar(); }));
+    form.addEventListener("reset", () => { tipo = ""; setTimeout(aplicar, 0); });
+    aplicar();
+    const activo = botones.find(b => b.dataset.tipo === tipo);
+    if (activo) activo.parentElement.scrollLeft = activo.offsetLeft - activo.parentElement.offsetLeft;
+  }
+
+  function activarMiniaturas() {
       // Si la miniatura optimizada falla, se intenta cargar
       // automáticamente la imagen original.
       contenedor
@@ -600,13 +461,116 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY;
             { once: true },
           );
         });
-    } catch (error) {
-      console.error("Error al cargar los terrenos:", error);
-      mostrarError();
-    } finally {
-      contenedor.setAttribute("aria-busy", "false");
-    }
   }
 
   cargarTerrenos();
 </script>
+
+<style is:global>
+  .listing {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    background: #fffdf9;
+    color: #08243a;
+    font-family: "Manrope", Arial, sans-serif;
+    container-type: inline-size;
+  }
+  .listing-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 1.64;
+    background: #173850;
+    color: white;
+  }
+  .listing-media img { width: 100%; height: 100%; object-fit: cover; position: absolute; }
+  .listing-type, .listing-count {
+    position: absolute; top: 1rem; padding: .45rem .8rem;
+    font-size: .78rem; font-weight: 700; border-radius: 2rem;
+  }
+  .listing-type { text-transform: capitalize; left: 1rem; max-width: 65%; background: #f3d59e; color: #071e30; }
+  .listing-count { right: 1rem; display: flex; align-items: center; gap: .4rem; background: #061725df; }
+  .listing svg { width: 1.15rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .listing-content {
+    padding: clamp(1rem,5cqw,1.6rem); display: flex; flex-direction: column;
+    flex: 1; overflow-wrap: anywhere;
+  }
+  .listing-price { margin: .5rem 0 1rem; color: #896017; font-size: clamp(1.1rem,4.6cqw,1.3rem); font-weight: 600; letter-spacing: -.015em; }
+  .listing h2 {
+    font-size: clamp(1.12rem,5cqw,1.45rem); font-weight: 600;
+    margin: 0; line-height: 1.25; text-wrap: pretty;
+  }
+  .listing-meta { display: flex; flex-wrap: wrap; gap: .65rem 1.25rem; color: #43596a; margin-bottom: 1.35rem; }
+  .listing-meta span { display: flex; align-items: center; gap: .45rem; font-size: .95rem; }
+  .listing-meta svg { color: #916522; }
+  .listing-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: .6rem; margin-top: auto; border-top: 1px solid #dddcd5; padding-top: 1rem; }
+  .listing-actions a {
+    display: flex; align-items: center; justify-content: center;
+    gap: .45rem; font-weight: 700; font-size: .92rem;
+    min-height: 48px; border-radius: 30px; background: #08243a; color: white;
+  }
+  .listing-actions a:first-child::after { content: ""; position: absolute; inset: 0; }
+  .listing-actions a:last-child { position: relative; background: transparent; border: 1px solid #19825c; color: #096748; }
+  .listing-actions a:last-child svg { width: 1.4rem; stroke: none; fill: currentColor; }
+  .listing-actions a:first-child:hover { background: #154265; }
+  .listing-actions a:last-child:hover { background: #dff5e9; }
+  .listing-actions a:focus-visible { outline: 3px solid #a57525; outline-offset: 3px; }
+  @container (max-width: 355px) {
+    .listing-actions { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .listing-media img { transition: transform .4s ease; }
+    .listing:has(a:first-child:hover) img { transform: scale(1.04); }
+  }
+</style>
+
+<style>
+  .catalog { max-width: 90rem; margin: auto; color: white; font-family: "Manrope", Arial, sans-serif; }
+  .catalog header { text-align: center; }
+  .catalog header span { display: inline-flex; gap: 1rem; align-items:center; font: 600 .85rem Georgia,serif; letter-spacing:.18em; text-transform:uppercase; color:#e0ba72; }
+  .catalog header span::before,.catalog header span::after { content:""; width:clamp(1rem,3vw,3rem); height:1px; background:currentColor; }
+  .catalog h1 { font-size:clamp(2.4rem,4.25vw,4.25rem); line-height:1.1; margin:1rem 0; font-weight:600; letter-spacing:-.025em; text-wrap:balance; }
+  .catalog em { font-style:normal; color:#e0ba72; }
+  .catalog header p { color:#cbd8e3; text-wrap:balance; line-height:1.6; }
+  .catalog svg { width:1.25rem; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; flex:none; }
+  .catalog button,.catalog select { cursor:pointer; }
+  .catalog :is(button,a,select,input):focus-visible { outline:2px solid #e0ba72; outline-offset:3px; }
+  .search-row { max-width:70rem; margin:2rem auto 1.25rem; display:grid; grid-template-columns:2fr 1fr 1fr auto; align-items:center; gap:.65rem; background:#fffdf9; color:#08243a; padding:.65rem; border-radius:1.25rem; }
+  .search-row label { display:flex; align-items:center; gap:.65rem; min-width:0; padding:0 1rem; font-size:.85rem; font-weight:700; }
+  .search-row label + label { border-left:1px solid #c9cfd3; }
+  .search-row input { min-width:0; width:100%; height:2.75rem; font-size:1rem; font-weight:500; }
+  .search-row input::placeholder { color:#586a78; opacity:1; }
+  .search-row input:focus-visible { outline-color:#825b15; }
+  .search-row button { border-radius:.85rem; background:#e0ba72; padding:.9rem 2rem; font-weight:700; }
+  .search-row button:hover { background:#edce96; }
+  .categories { display:flex; gap:.65rem; overflow:auto; padding:.4rem; justify-content:safe center; }
+  .categories button,.results-bar a { display:inline-flex; align-items:center; gap:.55rem; white-space:nowrap; min-height:45px; font-size:.93rem; font-weight:600; }
+  .categories button { border:1px solid #ffffff45; border-radius:3rem; padding:.55rem 1.15rem; }
+  .categories button:hover { border-color:#e0ba72; }
+  .categories button[aria-pressed=true] { background:#e0ba72; color:#061725; border-color:#e0ba72; }
+  .results-bar,.results-bar div { display:flex; align-items:center; justify-content:space-between; gap:1.35rem; flex-wrap:wrap; }
+  .results-bar { margin:1.75rem 0 1.25rem; border-top:1px solid #ffffff30; padding-top:1rem; color:#d7e3ec; font-weight:600; }
+  .results-bar select { color:white; background:#08243a; padding:.55rem; font-size:.94rem; border-radius:.5rem; }
+  .results-bar a,.results-bar button { color:#ebc884; font-size:.94rem; }
+  .results-bar a:hover,.results-bar button:hover { text-decoration:underline; }
+  #price-note { color:#cddbe7; margin:-.4rem 0 1.2rem; font-size:.9rem; }
+  @media(max-width:950px) {
+    .search-row { grid-template-columns:1fr 1fr; gap:.45rem; margin-top:1rem; }
+    .search-row .query,.search-row button { grid-column:1/-1; }
+    .search-row label { padding:0 .4rem; }
+    .search-row label + label { flex-direction:column; align-items:start; gap:0; padding-top:.45rem; border-left:none; border-top:1px solid #c9cfd3; }
+    .search-row input { height:2.5rem; }
+    .results-bar { gap:.45rem; margin:1rem 0; padding-top:.7rem; }
+    .results-bar div { width:100%; gap:.4rem; }
+    .catalog header span { font-size:.73rem; gap:.5rem; }
+    .catalog header p { display:none; }
+    .catalog h1 { margin:.6rem 0 0; font-size:clamp(2rem,8vw,2.7rem); }
+    .categories { justify-content:flex-start; }
+    .results-bar div:first-child { font-size:.9rem; }
+  }
+</style>
