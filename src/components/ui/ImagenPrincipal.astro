@@ -15,10 +15,14 @@ const { h2Title, emphasis = "Más cerca", srcImage, description, class: classNam
   <Navbar isOverlay={true} />
   <div class="hero-content">
     <div class="hero-heading">
-    <img src="/logo.png" alt="Noé Aguilera · Construcción y bienes raíces" class="hero-brand" width="497" height="200" decoding="async" />
-    <h1 id="hero-title"><span class="hero-outline">{h2Title}</span><span class="hero-solid">{emphasis}</span></h1>
+      <img src="/logo.png" alt="Noé Aguilera · Construcción y bienes raíces" class="hero-brand" width="497" height="200" decoding="async" />
+      <h1 id="hero-title">
+        <span class="hero-outline">{h2Title}</span>
+        <span class="hero-solid">{emphasis},</span>
+        <span class="hero-location">en {description}</span>
+      </h1>
     </div>
-    <p class="hero-location">{description}</p>
+
     <p class="hero-intro">Encuentra terrenos urbanos, rurales y comerciales con asesoría inmobiliaria local y acompañamiento personalizado.</p>
     <div class="hero-actions">
       <a href="/Terrenos" class="hero-button hero-primary"><span>Ver terrenos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></a>
@@ -37,7 +41,7 @@ const { h2Title, emphasis = "Más cerca", srcImage, description, class: classNam
   .hero-outline { display:block; font-size:clamp(42px,6.8vw,100px); font-weight:500; color:#fff; }
   @supports (-webkit-text-stroke:1px white) { .hero-outline { color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.96); } }
   .hero-solid { display:block; font-size:clamp(76px,10.5vw,154px); font-weight:700; letter-spacing:.015em; }
-  .hero-location { margin:22px 0 0; font-size:clamp(11px,1.3vw,18px); font-weight:500; line-height:1.8; letter-spacing:.28em; text-transform:uppercase; text-wrap:balance; text-shadow:0 2px 12px rgba(0,0,0,.7); }
+  .hero-location { font-family:"Manrope",Arial,sans-serif; margin:22px 0 0; font-size:clamp(11px,1.3vw,18px); font-weight:500; line-height:1.8; letter-spacing:.28em; text-transform:uppercase; text-wrap:balance; text-shadow:0 2px 12px rgba(0,0,0,.7); }
   .hero-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:18px; margin-top:30px; }
   .hero-button { display:inline-flex; box-sizing:border-box; min-height:58px; min-width:200px; justify-content:center; align-items:center; gap:24px; padding:14px 28px; border:1px solid rgba(255,255,255,.65); border-radius:999px; text-decoration:none; font-size:14px; font-weight:600; line-height:1.4; box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 28px rgba(0,0,0,.12); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); transition:background .2s,transform .2s,border-color .2s; }
   .hero-primary { background:rgba(255,255,255,.88); color:#06233a; }
@@ -79,16 +83,24 @@ const { h2Title, emphasis = "Más cerca", srcImage, description, class: classNam
   .hero-button:focus-visible { outline-color:#e0ba72; }
   @media(max-width:900px) {
     .property-hero { min-height:100svh; display:flex; flex-direction:column; }
-    .hero-image { position:relative; inset:auto; width:100%; height:auto; aspect-ratio:auto; object-position:center; order:1; z-index:-3; margin-top:120px; mask-image:linear-gradient(#000 80%,transparent); }
+    .hero-image { position:relative; inset:auto; width:100%; height:min(100vw, max(185px, 100svh - 435px)); object-position:center 18%; order:1; z-index:-3; margin-top:120px; mask-image:linear-gradient(#000 80%,transparent); }
     .hero-shade { background:none; }
-    .hero-content { order:2; align-items:center; text-align:center; padding:16px 22px 48px; margin:0; }
-    .hero-brand { width:160px; margin-bottom:18px; }
+    .hero-content { order:2; align-items:center; text-align:center; padding:0 14px 40px; margin:0; }
+    .hero-brand { display:none; }
     .hero-content .hero-heading h1 { align-items:center; }
     .hero-outline { font-size:clamp(30px,8vw,59px); }
     .hero-solid { font-size:clamp(58px,16vw,100px); }
-    .hero-location { margin-top:16px; max-width:100%; }
-    .hero-intro { max-width:100%; }
-    .hero-actions { width:100%; justify-content:center; }
+    .hero-location { margin-top:6px; max-width:100%; font-size:clamp(10px,2.6vw,14px); letter-spacing:.14em; }
+    .hero-intro { order:1; max-width:min(48ch, calc(100vw - 160px)); text-wrap:balance; }
+    .hero-actions { width:100%; justify-content:center; flex-direction:row; gap:10px; margin-top:16px; }
+    .hero-button { width:auto; min-width:min(42vw,148px); min-height:48px; gap:8px; padding:8px 12px; }
+  }
+  @media(max-width:900px) and (max-height:730px) {
+    .hero-image { height:min(100vw, clamp(185px, 100svh - 375px, 300px)); object-position:center 32%; }
+    .hero-outline { font-size:26px; }
+    .hero-solid { font-size:46px; }
+    .hero-actions { margin-top:10px; }
+    .hero-location { margin-top:6px; }
   }
 
   /* Keep the logo centered above the headline. */
